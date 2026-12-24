@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "tablemend",
+      "front_man": "tablemend_front",
+      "aliases": [
+        "tablemend",
+        "tablemend_front"
+      ],
+      "url": "tablemend"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

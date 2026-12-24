@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TableMend — the table other agents can call to fix your CSV</title>
+<meta name="description" content="Paste a messy CSV. Deterministic code scores it, an agent proposes repairs, you confirm before anything changes. Your table never leaves your browser.">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-text">
+    <p class="eyebrow">Open Agentic Web · TableMend</p>
+    <h1>The table other agents can call to fix your CSV.</h1>
+    <p class="lede">Code computes the health score. The agent only proposes repairs.
+    Nothing changes until <strong>you</strong> confirm.</p>
+    <p class="privacy">🔒 Your table is processed only in this browser tab and is never uploaded.
+    If you chat with the assistant, your messages and the audit summary go to the LLM provider
+    whose key you enter — raw rows are never sent.</p>
+    <div class="hero-actions">
+      <button id="load-sample" class="primary">Load the messy sample</button>
+      <label class="file-btn">Upload CSV<input id="file-input" type="file" accept=".csv,text/csv" hidden></label>
+    </div>
+  </div>
+  <div class="gauge-card" aria-label="Table health score">
+    <svg viewBox="0 0 200 120" class="gauge" role="img" aria-label="Health score gauge">
+      <path d="M20 105 A85 85 0 0 1 180 105" class="gauge-track"/>
+      <path id="gauge-arc" d="M20 105 A85 85 0 0 1 180 105" class="gauge-arc"/>
+    </svg>
+    <div class="gauge-score"><span id="score-value">–</span><small>/100</small></div>
+    <div id="score-label" class="gauge-label">health score</div>
+    <div id="score-summary" class="gauge-summary">Load a table to audit it.</div>
+  </div>
+</header>
+
+<main>
+  <section class="panel" aria-labelledby="paste-h">
+    <h2 id="paste-h">1 · Your table</h2>
+    <textarea id="csv-input" rows="6" spellcheck="false"
+      placeholder="Paste CSV here, upload a file, or load the sample."></textarea>
+    <div class="row">
+      <button id="audit-btn" class="primary">Audit this table</button>
+      <span id="audit-status" class="muted" role="status"></span>
+    </div>
+    <div class="table-wrap"><table id="preview" aria-label="Table preview with problem cells highlighted"></table></div>
+    <p class="muted" id="preview-note"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="repair-h">
+    <h2 id="repair-h">2 · Proposed repairs</h2>
+    <p class="muted">Every count shows its denominator. Uncheck anything you do not want.
+    Applying repairs asks for your confirmation first.</p>
+    <ul id="repair-list" class="repair-list"></ul>
+    <div class="row">
+      <button id="apply-btn" class="primary" disabled>Review &amp; apply repairs</button>
+      <button id="export-btn" disabled>Export clean CSV</button>
+      <button id="receipt-btn" disabled>Download repair receipt</button>
+    </div>
+    <pre id="receipt" class="receipt" hidden></pre>
+  </section>
+
+  <section id="assistant" class="panel assistant" aria-labelledby="assistant-heading">
+    <h2 id="assistant-heading">3 · Ask the TableMend assistant</h2>
+    <p>An agent network (<code>tablemend_front</code> + <code>repair_planner</code>) runs in your
+    browser on your own LLM key. It reads the audit through site actions and must ask you
+    before applying any repair. No key? Everything above still works.</p>
+    <p class="muted">Your messages and the audit summary the assistant reads go to the LLM
+    provider you choose in the settings below; TableMend's actions never return raw rows.
+    You confirm anything that cannot be undone before it happens.</p>
+    <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+    <p class="muted">Other agent websites can call this network at
+      <code id="network-url">…/tablemend</code> — they get only the read-only
+      <code>audit_table</code> action through the bridge. Repairs always stay on this page, with you.</p>
+  </section>
+</main>
+
+<footer>
+  <p>TableMend · deterministic engine, agent proposes, human confirms ·
+  <a href="agent-manifest.json">agent-manifest.json</a> ·
+  <a href="tablemend.network.json">tablemend.network.json</a></p>
+</footer>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <h3 id="confirm-title">Apply these repairs?</h3>
+  <p id="confirm-body"></p>
+  <ul id="confirm-details"></ul>
+  <div class="row end">
+    <button id="confirm-keep">Keep my table as is</button>
+    <button id="confirm-apply" class="primary">Apply repairs</button>
+  </div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+<script type="module" src="site.js"></script>
+</body>
+</html>

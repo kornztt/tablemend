@@ -1,0 +1,25 @@
+order_id,customer,signup_date,plan,seats,monthly_fee,status
+1001,Ada Lovelace,2026-01-05,Pro,12,240,active
+1002,Grace Hopper,2026/01/07,Team,8,160,active
+1003,Alan Turing,2026-01-09,Pro,4,80,Active
+1004,Katherine Johnson,2026-01-11,Enterprise,22,600,active
+1005,Dorothy Vaughan,,Team,6,120,active
+1006,Mary Jackson,2026-01-15,Pro,three,60,active
+1007,Edsger Dijkstra,2026-01-18,Team,10,$200.00,active
+1008,Barbara Liskov,2026-01-20,Pro,5,100,ACTIVE
+1009,Donald Knuth,2026-01-22,Enterprise,24,650,active
+1010,Radia Perlman,2026-01-25,Team,9,180,
+1011,Tim Berners-Lee,2026-01-27,Pro,7,140,active
+1012,Vint Cerf,01/29/2026,Team,11,220,active
+1003,Alan Turing,2026-01-09,Pro,4,80,Active
+1013,Margaret Hamilton,2026-02-01,Enterprise,21,620,active
+1014,Ken Thompson,2026-02-03,Pro,3,60,active
+1015,Dennis Ritchie,2026-02-05,Team,14,280,active
+1016,Frances Allen,2026-02-08,Pro,,90,active
+1017,John McCarthy,2026-02-10,Team,6,120,active
+1018,Marvin Minsky,2026-02-12,Enterprise,23,99999,active
+1019,Claude Shannon,2026-02-14,Pro,8,160,active
+1020,Leslie Lamport,2026-02-16,Team,12,240,active
+1007,Edsger Dijkstra,2026-01-18,Team,10,$200.00,active
+1021,Shafi Goldwasser,2026-02-18,Pro,5,100,active
+1022,Silvio Micali,2026-02-20,Team,7,140,paused
