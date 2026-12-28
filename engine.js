@@ -196,7 +196,20 @@ export function proposeRepairs(table, audit = auditTable(table)) {
   const add = (id, kind, label, list) => {
     if (list.length) repairs.push({ id, kind, label, count: list.length, denominator: audit.totalCells, cells: list.map(i => ({ row: i.row, col: i.col })) });
   };
-  add("fill-missing", "missing", "Fill missing cells with the column median (numbers) or most common value", byKind("missing"));
+  // A column with no values at all has nothing to fill from: filling it with
+  // "" would report a repair that changed nothing. Offer to drop it instead,
+  // and keep its cells out of fill-missing. Never drop every column.
+  const emptyCols = audit.rowCount && audit.columns.some(c => c.present > 0)
+    ? audit.columns.filter(c => c.present === 0) : [];
+  const emptyColSet = new Set(emptyCols.map(c => c.col));
+  add("fill-missing", "missing", "Fill missing cells with the column median (numbers) or most common value",
+    byKind("missing").filter(i => !emptyColSet.has(i.col)));
+  if (emptyCols.length) repairs.push({
+    id: "drop-empty-columns", kind: "missing",
+    label: "Drop columns that are entirely empty (no values to fill from)",
+    count: emptyCols.length, denominator: audit.columnCount,
+    cells: emptyCols.map(c => ({ row: -1, col: c.col })),
+  });
   add("drop-duplicates", "duplicate", "Remove exact duplicate rows (keep the first copy)", byKind("duplicate"));
   add("fix-type", "type", "Replace type-drift cells with the column median / most common value", byKind("type"));
   add("cap-outliers", "outlier", "Cap outliers to the IQR fence", byKind("outlier"));
@@ -216,8 +229,12 @@ export function applyRepairs(table, selectedIds) {
     return c.type === "number" ? String(round2(c.median ?? 0)) : (c.fill ?? "");
   };
 
+  const emptyCols = audit.rowCount && audit.columns.some(c => c.present > 0)
+    ? audit.columns.filter(c => c.present === 0) : [];
+  const emptyColSet = new Set(emptyCols.map(c => c.col));
+
   for (const issue of audit.issues) {
-    if (issue.kind === "missing" && selected.has("fill-missing")) {
+    if (issue.kind === "missing" && selected.has("fill-missing") && !emptyColSet.has(issue.col)) {
       rows[issue.row][issue.col] = fillValue(issue.col);
       receipt.push(`Row ${issue.row + 1}, ${table.headers[issue.col]}: filled missing cell with "${rows[issue.row][issue.col]}"`);
     }
@@ -247,7 +264,14 @@ export function applyRepairs(table, selectedIds) {
       receipt.push(`Row ${r + 1}: removed exact duplicate row`);
     rows = rows.filter((_, i) => !dupRows.has(i));
   }
-  const repaired = { headers: [...table.headers], rows };
+  let headers = [...table.headers];
+  if (selected.has("drop-empty-columns") && emptyCols.length) {
+    for (const c of emptyCols)
+      receipt.push(`Column ${c.name}: dropped entirely empty column (no values to fill from)`);
+    headers = headers.filter((_, i) => !emptyColSet.has(i));
+    rows = rows.map(r => r.filter((_, i) => !emptyColSet.has(i)));
+  }
+  const repaired = { headers, rows };
   const after = auditTable(repaired);
   return { table: repaired, receipt, beforeScore: audit.score, afterScore: after.score, afterAudit: after };
 }
