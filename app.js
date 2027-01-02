@@ -11,6 +11,7 @@ class TableMendPage {
     this.audit = null;
     this.repairs = [];
     this.receipt = [];
+    this.lastDiff = null;       // hunk view of the last apply: summary + touched rows only
     this.version = 0;           // bumps on every state change
     this.sourceName = "sample";
   }
@@ -22,6 +23,7 @@ class TableMendPage {
     this.table = table;
     this.sourceName = sourceName;
     this.receipt = [];
+    this.lastDiff = null;
     this.audit = auditTable(table);
     this.repairs = proposeRepairs(table, this.audit);
     this.version++;
@@ -30,7 +32,8 @@ class TableMendPage {
   }
 
   stateSummary() {
-    if (!this.table) return { loaded: false, version: this.version };
+    const peer = { name: "Agent Atlas", url: "https://agent-atlas-phi.vercel.app/" };
+    if (!this.table) return { loaded: false, version: this.version, peer };
     return {
       loaded: true,
       source: this.sourceName,
@@ -43,6 +46,7 @@ class TableMendPage {
       totalCells: this.audit.totalCells,
       auditSummary: this.audit.summary,
       repairsApplied: this.receipt.length,
+      peer,
     };
   }
 
@@ -87,7 +91,12 @@ class TableMendPage {
   applySelected(repairIds, expectedVersion) {
     const check = this.checkApply(repairIds, expectedVersion);
     if (!check.ok) return check;
+    const rowsBefore = this.table.rows.length;
     const result = applyRepairs(this.table, check.repairIds);
+    this.lastDiff = buildDiffHunks(result.receipt, {
+      beforeScore: result.beforeScore, afterScore: result.afterScore,
+      rowsBefore, rowsAfter: result.table.rows.length,
+    });
     this.table = result.table;
     this.receipt = result.receipt;
     this.audit = result.afterAudit;
@@ -150,8 +159,7 @@ class TableMendPage {
     $("receipt-btn").disabled = !this.receipt.length;
     const receiptEl = $("receipt");
     receiptEl.hidden = !this.receipt.length;
-    receiptEl.textContent = this.receipt.length
-      ? `Repair receipt (${this.receipt.length} changes):\n` + this.receipt.map(l => "• " + l).join("\n") : "";
+    receiptEl.innerHTML = this.lastDiff ? renderDiffHunks(this.lastDiff) : "";
     $("audit-status").textContent = `Audited ${this.sourceName}: score ${audit.score}/100.`;
   }
 }
@@ -165,6 +173,34 @@ function summarizeAudit(audit) {
   };
 }
 function stripCells(r) { const { cells, ...rest } = r; return rest; }
+
+// Hunk view of a repair receipt (diff2html-style): a summary line on top,
+// only touched rows expanded, untouched rows folded into one counted line.
+// Receipt lines are the record; this only groups them, never invents changes.
+export function buildDiffHunks(receipt, { beforeScore, afterScore, rowsBefore, rowsAfter }) {
+  const groups = new Map();   // row number (or "column") -> receipt lines
+  for (const line of receipt) {
+    const m = line.match(/^Row (\d+)\b/);
+    const key = m ? `Row ${m[1]}` : "Columns";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(line);
+  }
+  const touchedRows = [...groups.keys()].filter(k => k.startsWith("Row ")).length;
+  return {
+    changes: receipt.length, beforeScore, afterScore, rowsBefore, rowsAfter,
+    touchedRows, foldedRows: Math.max(0, rowsBefore - touchedRows),
+    hunks: [...groups.entries()]
+      .sort(([a], [b]) => (parseInt(a.slice(4)) || 1e9) - (parseInt(b.slice(4)) || 1e9))
+      .map(([title, lines]) => ({ title, lines })),
+  };
+}
+function renderDiffHunks(d) {
+  const head = `<strong>Repair receipt — ${d.changes} changes · health ${d.beforeScore} → ${d.afterScore} · rows ${d.rowsBefore} → ${d.rowsAfter}</strong>` +
+    `<div class="diff-fold">Only changed rows are shown below; ${d.foldedRows} unchanged row${d.foldedRows === 1 ? "" : "s"} folded.</div>`;
+  return head + d.hunks.map(h =>
+    `<div class="diff-hunk"><span class="diff-row">${esc(h.title)}</span>` +
+    h.lines.map(l => `<div class="diff-line">• ${esc(l)}</div>`).join("") + `</div>`).join("");
+}
 function fixedCells() { return []; } // receipt text is the record; green flash handled by re-audit
 
 export const page = new TableMendPage();

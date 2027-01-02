@@ -11,7 +11,17 @@
       "url": "tablemend"
     }
   ],
-  "imports": [],
+  "imports": [
+    {
+      "network": "agent_atlas",
+      "front_man": "atlas_guide",
+      "aliases": [
+        "agent_atlas",
+        "atlas_guide"
+      ],
+      "url": "https://agent-atlas-phi.vercel.app/agent_atlas"
+    }
+  ],
   "link_updates": {
     "mode": "browser-local"
   }

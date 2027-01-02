@@ -18,6 +18,12 @@ a public `agent-manifest.json`, a published agent network
 settings. Other agent websites can call this network at `<site>/tablemend`;
 through `bridge/` they get only the read-only `audit_table` action. Repairs
 and exports are never shared — they stay on this page, with the visitor.
+TableMend declares one peer in return, Agent Atlas
+(https://agent-atlas-phi.vercel.app/agent_atlas): after a repair, the visitor
+can consent to send Atlas only the audit summary (health score and issue
+counts with denominators, never raw rows) and ask which data-analysis site
+can take the cleaned table further. Declining sends nothing; a failed peer
+call is reported once and never retried.
 
 ## Try it
 

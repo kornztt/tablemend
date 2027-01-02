@@ -1,6 +1,8 @@
 {
   "version": 1,
   "networks": {
-    "tablemend": {}
+    "tablemend": {
+      "agent_atlas": "https://agent-atlas-phi.vercel.app/agent_atlas"
+    }
   }
 }

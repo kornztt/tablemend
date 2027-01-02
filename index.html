@@ -15,7 +15,7 @@
     <h1>The table other agents can call to fix your CSV.</h1>
     <p class="lede">Code computes the health score. The agent only proposes repairs.
     Nothing changes until <strong>you</strong> confirm.</p>
-    <p class="privacy">🔒 Your table is processed only in this browser tab and is never uploaded.
+    <p class="privacy">🔒 Your table is processed only in this browser tab and is never uploaded. The one peer call below sends only the audit summary, and only after you agree.
     If you chat with the assistant, your messages and the audit summary go to the LLM provider
     whose key you enter — raw rows are never sent.</p>
     <div class="hero-actions">
@@ -57,7 +57,7 @@
       <button id="export-btn" disabled>Export clean CSV</button>
       <button id="receipt-btn" disabled>Download repair receipt</button>
     </div>
-    <pre id="receipt" class="receipt" hidden></pre>
+    <div id="receipt" class="receipt" hidden></div>
   </section>
 
   <section id="assistant" class="panel assistant" aria-labelledby="assistant-heading">
@@ -81,6 +81,22 @@
       <code id="network-url">…/tablemend</code> — they get only the read-only
       <code>audit_table</code> action through the bridge. Repairs always stay on this page, with you.</p>
   </section>
+
+  <section class="panel" aria-labelledby="peer-h">
+    <h2 id="peer-h">4 · Ask a peer agent</h2>
+    <p>TableMend also calls other agent sites. Its one declared peer is
+    <a href="https://agent-atlas-phi.vercel.app/"><strong>Agent Atlas</strong></a> (<code>agent-atlas-phi.vercel.app</code>), a directory
+    of agentic websites. After you mend a table, TableMend can ask Atlas which
+    data-analysis site can take the cleaned table further.</p>
+    <p class="muted">You are asked first, and the dialog shows exactly what would be
+    sent: only the audit summary (health score and issue counts with denominators).
+    Raw rows, column names and cell values are never sent. Decline, and nothing is sent.</p>
+    <div class="row">
+      <button id="peer-btn" class="primary">Ask Agent Atlas for a next step</button>
+      <span id="peer-status" class="muted" role="status"></span>
+    </div>
+    <pre id="peer-result" class="receipt" hidden></pre>
+  </section>
 </main>
 
 <footer>
@@ -99,7 +115,19 @@
   </div>
 </dialog>
 
+
+<dialog id="peer-dialog" aria-labelledby="peer-title">
+  <h3 id="peer-title">Contact the peer agent site?</h3>
+  <p id="peer-consent-body"></p>
+  <pre id="peer-consent-payload" class="receipt"></pre>
+  <div class="row end">
+    <button id="peer-decline">Send nothing</button>
+    <button id="peer-allow" class="primary">Send the summary to Agent Atlas</button>
+  </div>
+</dialog>
+
 <script type="module" src="app.js"></script>
+<script type="module" src="peer.js"></script>
 <script type="module" src="site.js"></script>
 </body>
 </html>

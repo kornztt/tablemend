@@ -24,11 +24,13 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "https://agent-atlas-phi.vercel.app"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Local agents and page-local actions only. Other sites may call this network; the bridge shares only the read-only audit_table action."
+    "note": "Contacts only the one declared peer, Agent Atlas (agent-atlas-phi.vercel.app), and only after the visitor consents to sending the audit summary (health score and issue counts with denominators, never raw rows). Other sites may call this network; the bridge shares only the read-only audit_table action."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -53,7 +55,17 @@
         "url": "tablemend"
       }
     ],
-    "imports": [],
+    "imports": [
+      {
+        "network": "agent_atlas",
+        "front_man": "atlas_guide",
+        "aliases": [
+          "agent_atlas",
+          "atlas_guide"
+        ],
+        "url": "https://agent-atlas-phi.vercel.app/agent_atlas"
+      }
+    ],
     "link_updates": {
       "mode": "browser-local"
     }
